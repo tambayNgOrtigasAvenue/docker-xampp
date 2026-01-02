@@ -41,9 +41,6 @@ RUN docker-php-ext-install \
 # Install Xdebug for debugging
 RUN pecl install xdebug && docker-php-ext-enable xdebug
 
-# Install Redis extension
-RUN pecl install redis && docker-php-ext-enable redis
-
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
@@ -60,15 +57,9 @@ WORKDIR /var/www/html
 COPY php.ini /usr/local/etc/php/conf.d/
 COPY xdebug.ini /usr/local/etc/php/conf.d/
 
-# Create non-root user (security)
-RUN useradd -m -s /bin/bash dockeruser && \
-    usermod -a -G www-data dockeruser
-
 # Set proper permissions
 RUN chown -R dockeruser:www-data /var/www/html && \
     chmod -R 775 /var/www/html
-
-USER dockeruser
 
 EXPOSE 80 443
 
